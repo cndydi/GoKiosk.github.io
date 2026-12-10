@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>JoyRide Go Kiosk — Blue Prototype</title>
+<style>
+:root{--blue:#1717c9;--blue2:#2525e8;--ink:#10134f;--pale:#eef0ff;--line:#d9dcf2;--muted:#62678b}
+*{box-sizing:border-box}body{margin:0;background:#eceef5;font-family:Arial,Helvetica,sans-serif;color:#151638}
+button,input,select{font:inherit}button{cursor:pointer}header{background:#fff;border-bottom:1px solid var(--line);padding:13px 5%;display:flex;align-items:center;justify-content:space-between;gap:12px}
+.brand{font-weight:900;color:var(--blue);font-size:22px;letter-spacing:-.7px}.brand small{display:block;color:#6a6e94;font-size:10px;letter-spacing:1px;margin-top:3px}
+.topnote{font-size:11px;color:var(--muted);text-align:right}.shell{max-width:920px;margin:22px auto;padding:0 14px 25px}
+.kiosk{background:#f7f7fa;border:1px solid #d5d6df;border-radius:16px;padding:15px;box-shadow:0 5px 18px #15163812}
+.monitor{background:white;border:8px solid #171717;border-radius:5px;max-width:560px;min-height:480px;margin:auto;box-shadow:0 2px 4px #0003;overflow:hidden}
+.screen-head{background:var(--blue);color:white;text-align:center;padding:15px 10px 12px;font-weight:bold;font-size:24px}.screen-head small{display:block;font-size:12px;font-style:italic;font-weight:normal}
+.screen{padding:22px 20px;min-height:390px}.screen.center{display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center}
+.logo-mark{font-size:68px;line-height:1.2}.screen h1{font-size:23px;margin:10px 0 7px;color:var(--blue)}.screen h2{font-size:18px;margin:4px 0 15px;color:var(--blue)}
+.muted{color:var(--muted);font-size:13px;line-height:1.5}.btn{background:var(--blue);color:white;border:0;border-radius:7px;padding:13px 16px;font-weight:bold}.btn:hover{background:#09099e}.btn.outline{background:white;color:var(--blue);border:1px solid var(--blue)}.btn.light{background:#e9eaff;color:var(--blue)}
+.btnrow{display:flex;gap:10px;width:100%;margin-top:15px}.btnrow>*{flex:1}
+.field{width:100%;border:1px solid #bfc3dd;border-radius:7px;padding:13px;margin:6px 0 13px;background:#fff;color:#151638}.label{font-weight:bold;font-size:12px;display:block;margin-top:8px}
+.choice-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}.ride{background:var(--blue);color:#fff;border:3px solid transparent;border-radius:8px;padding:17px 8px;min-height:150px}.ride.selected{border-color:#f5cf34;box-shadow:0 0 0 2px var(--blue)}.ride .emoji{font-size:43px;display:block;margin:8px}
+.stepbar{display:flex;gap:5px;margin:0 auto 16px;max-width:560px}.stepbar i{height:6px;flex:1;background:#d9dcf2;border-radius:8px}.stepbar i.on{background:var(--blue)}
+.mapbox{height:260px;border:1px solid #c5c9d8;border-radius:8px;position:relative;overflow:hidden;background-color:#f4f0df;background-image:linear-gradient(28deg,transparent 46%,#fff 47%,#fff 50%,transparent 51%),linear-gradient(105deg,transparent 43%,#d4e5ed 44%,#d4e5ed 48%,transparent 49%),linear-gradient(160deg,transparent 65%,#fff 66%,#fff 69%,transparent 70%);background-size:170px 130px,210px 180px,190px 150px}
+.maproad{position:absolute;background:#fff;border:1px solid #e0d9c9;height:13px;width:130%;transform:rotate(-22deg);left:-15%;top:45%}.maproad.two{transform:rotate(60deg);top:20%;left:15%;width:90%}.pin{position:absolute;font-size:23px}.pin.a{left:22%;top:55%}.pin.b{right:22%;top:20%}.mapcaption{font-size:11px;color:#5e6380;margin-top:8px}
+.summary{border:1px solid var(--line);border-radius:8px;padding:12px;background:#fafaff}.summary div{display:flex;justify-content:space-between;gap:12px;padding:7px 0;border-bottom:1px solid #e8e9f4;font-size:13px}.summary div:last-child{border:0}.summary span{color:var(--muted)}
+.payment{border:2px solid var(--line);border-radius:8px;padding:15px 8px;text-align:center;background:#fff;color:var(--blue);font-weight:bold}.payment.selected{border-color:var(--blue);background:var(--pale)}
+.ticket{border:1px dashed #9296b4;padding:16px;background:white;max-width:360px;margin:12px auto;font-family:monospace;font-size:12px}.ticket h3{text-align:center;color:var(--blue);margin:0 0 12px}
+.hardware{display:flex;justify-content:center;align-items:flex-start;gap:30px;margin:15px auto 0;color:#6d7087;font-size:10px}.terminal{width:54px;height:75px;border:4px solid #333;border-radius:6px;background:#454b54;padding:4px}.terminal:before{content:"";display:block;background:#a9e8e8;height:12px;margin-bottom:5px}.keys{display:grid;grid-template-columns:repeat(3,1fr);gap:3px}.keys i{height:6px;background:#ddd;border-radius:1px}.printer{width:48px;height:44px;border:2px solid #bbb;background:#fff;position:relative}.printer:after{content:"";position:absolute;top:36px;left:8px;width:28px;height:20px;background:#fff;border:1px solid #ddd}
+.hidden{display:none!important}footer{text-align:center;color:#7b7f9c;font-size:11px;margin:14px}
+@media(max-width:560px){.shell{padding:0 8px}.kiosk{padding:8px}.monitor{border-width:6px;min-height:440px}.screen{padding:17px 13px;min-height:380px}.screen-head{font-size:21px}.screen h1{font-size:20px}.btnrow{gap:7px}.btn{padding:12px 8px;font-size:13px}.hardware{gap:20px}}
+</style></head>
+<body>
+<header><div class="brand">JoyRide Go Kiosk<small>SELF-SERVICE BOOKING PROTOTYPE</small></div><div class="topnote">JOY RIDE • SUPERAPP<br><b>BOOKING TERMINAL</b></div></header>
+<div class="shell"><div class="kiosk">
+ <div class="stepbar" id="stepbar"></div>
+ <div class="monitor">
+  <div class="screen-head" id="screenhead">JoyRide<small>Superapp</small></div>
+  <section class="screen center" id="welcome">
+   <div class="logo-mark">🏍️</div><h1>JoyRide Superapp</h1><p class="muted">Touch the screen to begin your booking.</p><button class="btn" style="width:85%;margin-top:20px" onclick="go('registered')">TOUCH TO BEGIN</button>
+  </section>
+  <section class="screen hidden" id="registered">
+   <div class="center"><div class="logo-mark">🏍️</div><h1>Welcome, Kasundo!</h1><p class="muted">Are you a registered JoyRide user?</p></div>
+   <div class="btnrow"><button class="btn" onclick="go('mobile')">YES</button><button class="btn outline" onclick="go('mobile')">NO</button></div>
+  </section>
+  <section class="screen hidden" id="mobile">
+   <div class="center"><div class="logo-mark">🏍️</div><h1>Welcome, Kasundo!</h1><p class="muted">Enter your mobile number</p></div>
+   <label class="label" for="phone">MOBILE NUMBER</label><input class="field" id="phone" type="tel" placeholder="🇵🇭  +63 9XX XXX XXXX" maxlength="16">
+   <button class="btn" style="width:100%" onclick="sendOtp()">DONE</button><p class="muted center">For prototype demonstration only. No SMS will be sent.</p>
+  </section>
+  <section class="screen hidden" id="signin">
+   <div class="center"><h1>Choose how to sign in</h1><p class="muted">Select your preferred sign-in method.</p></div>
+   <button class="btn" style="width:100%;margin:9px 0" onclick="demoSignin()">◉ &nbsp; Scan your JoyRide QR code</button>
+   <p class="muted center">OR enter the OTP sent to your mobile number</p><label class="label" for="otp">ONE-TIME PIN</label><input class="field" id="otp" placeholder="Enter any 6-digit demo OTP" maxlength="6" inputmode="numeric">
+   <label class="label" for="password">PASSWORD (OPTIONAL DEMO)</label><input class="field" id="password" type="password" placeholder="Enter password">
+   <button class="btn" style="width:100%" onclick="demoSignin()">CONTINUE</button>
+   <p class="muted center">Demo sign-in only; no account credentials are verified.</p>
+  </section>
+  <section class="screen hidden" id="ride">
+   <h2 class="center">Choose your ride</h2><div class="choice-grid">
+    <button class="ride selected" id="mc" onclick="chooseRide('mc')"><b>MC Taxi</b><span class="emoji">🏍️</span><small>Motorcycle ride</small></button>
+    <button class="ride" id="car" onclick="chooseRide('car')"><b>Car</b><span class="emoji">🚘</span><small>Private car ride</small></button>
+   </div><p class="muted center">Select the ride that suits your trip.</p><button class="btn" style="width:100%;margin-top:15px" onclick="go('route')">CONTINUE →</button>
+  </section>
+  <section class="screen hidden" id="route">
+   <h2>← Your JoyRide Route</h2><label class="label" for="pickup">📍 PICK-UP LOCATION</label><input class="field" id="pickup" placeholder="e.g. PUP Main Campus">
+   <label class="label" for="drop">🏁 DROP-OFF LOCATION</label><input class="field" id="drop" placeholder="e.g. MOA Arena">
+   <div class="mapbox"><div class="maproad"></div><div class="maproad two"></div><span class="pin a">📍</span><span class="pin b">🏁</span></div><p class="mapcaption">Illustrative route map — live maps and geolocation are not connected.</p>
+   <button class="btn" style="width:100%" onclick="routeNext()">CONFIRM LOCATIONS →</button>
+  </section>
+  <section class="screen hidden" id="confirm">
+   <h2 class="center">Confirm your ride</h2><div class="summary">
+    <div><span>Name</span><b id="cname">Guest</b></div><div><span>Ride</span><b id="cride"></b></div><div><span>Pick-up</span><b id="cpick"></b></div><div><span>Drop-off</span><b id="cdrop"></b></div><div><span>Amount (sample)</span><b>₱186</b></div>
+   </div><p class="muted center">Please check your trip details before confirming.</p><button class="btn" style="width:100%;margin-top:20px" onclick="go('payment')">CONFIRM</button>
+  </section>
+  <section class="screen hidden" id="payment">
+   <h2 class="center">Choose your mode of payment</h2><div class="choice-grid">
+    <button class="payment selected" id="paycard" onclick="choosePay('card')">💳<br><br>PAYMENT CARD<br><small>Card / e-wallet</small></button>
+    <button class="payment" id="paycash" onclick="choosePay('cash')">💵<br><br>CASH PAYMENT<br><small>Pay at terminal</small></button>
+   </div><p class="muted center">Payment is simulated. No charge will be made.</p><button class="btn" style="width:100%;margin-top:22px" onclick="finish()">PAY / COMPLETE BOOKING</button>
+  </section>
+  <section class="screen hidden" id="receipt">
+   <div class="center"><h1>Booking Complete!</h1><p class="muted">Thank you for riding with JoyRide!</p></div>
+   <div class="ticket"><h3>JoyRide Superapp<br>E-RECEIPT</h3><hr><b id="bookingno">Booking No. JR013</b><p>Name: <span id="tname">Guest</span><br>Ride: <span id="tride"></span><br>Pick Up: <span id="tpick"></span><br>Drop Off: <span id="tdrop"></span><br>Payment: <span id="tpay"></span><br>Amount: ₱186.00</p><hr><center>Thank you for riding with JoyRide!<br>Please keep this receipt for reference.</center></div>
+   <button class="btn" style="width:100%" onclick="printReceipt()">PRINT PHYSICAL RECEIPT</button>
+   <button class="btn outline" style="width:100%;margin-top:9px" onclick="resetKiosk()">BOOK ANOTHER RIDE</button>
+  </section>
+  <section class="screen center hidden" id="end">
+   <div class="logo-mark">🏍️</div><h1>JoyRide Superapp</h1><p class="muted">Touch to begin your next booking.</p><button class="btn" style="width:85%" onclick="resetKiosk()">TOUCH TO BEGIN</button>
+  </section>
+ </div>
+ <div class="hardware"><div><div class="terminal"><div class="keys"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div></div><small>Payment terminal</small></div><div><div class="printer"></div><small>Receipt printer</small></div></div>
+</div><footer>JoyRide Go Kiosk • Concept prototype for academic presentation • Not an official JoyRide service</footer></div>
+<script>
+const steps=['welcome','registered','mobile','signin','ride','route','confirm','payment','receipt','end'];
+let current='welcome',ride='mc',pay='card',phone='';
+function go(id){current=id;steps.forEach(s=>document.getElementById(s).classList.toggle('hidden',s!==id));let idx=steps.indexOf(id);document.getElementById('stepbar').innerHTML=steps.slice(1,9).map((s,i)=>`<i class="${i<=idx-1?'on':''}"></i>`).join('');document.getElementById('screenhead').style.display=['welcome','end'].includes(id)?'none':'block';window.scrollTo({top:0,behavior:'smooth'});}
+function sendOtp(){phone=document.getElementById('phone').value.trim();if(phone.replace(/\D/g,'').length<10){alert('Please enter a valid demo mobile number.');return;}go('signin');}
+function demoSignin(){document.getElementById('cname').textContent='JoyRide User';go('ride');}
+function chooseRide(v){ride=v;document.getElementById('mc').classList.toggle('selected',v==='mc');document.getElementById('car').classList.toggle('selected',v==='car');}
+function routeNext(){let p=document.getElementById('pickup').value.trim(),d=document.getElementById('drop').value.trim();if(!p||!d){alert('Please enter both pick-up and drop-off locations.');return;}if(p.toLowerCase()===d.toLowerCase()){alert('Pick-up and drop-off must be different.');return;}document.getElementById('cpick').textContent=p;document.getElementById('cdrop').textContent=d;document.getElementById('cride').textContent=ride==='mc'?'MC Taxi':'Car';go('confirm');}
+function choosePay(v){pay=v;document.getElementById('paycard').classList.toggle('selected',v==='card');document.getElementById('paycash').classList.toggle('selected',v==='cash');}
+function finish(){let no='JR'+Math.floor(100+Math.random()*900);document.getElementById('bookingno').textContent='Booking No. '+no;document.getElementById('tname').textContent='JoyRide User';document.getElementById('tride').textContent=ride==='mc'?'MC Taxi':'Car';document.getElementById('tpick').textContent=document.getElementById('pickup').value;document.getElementById('tdrop').textContent=document.getElementById('drop').value;document.getElementById('tpay').textContent=pay==='card'?'Card / e-wallet':'Cash';go('receipt');}
+function printReceipt(){let content=document.querySelector('.ticket').innerHTML;let w=window.open('','_blank','width=420,height=600');if(!w){alert('Please allow pop-ups to print the sample receipt.');return;}w.document.write('<html><head><title>JoyRide Receipt</title><style>body{font-family:monospace;padding:25px;font-size:13px}h3{text-align:center;color:#1717c9}</style></head><body>'+content+'</body></html>');w.document.close();w.print();}
+function resetKiosk(){document.getElementById('phone').value='';document.getElementById('otp').value='';document.getElementById('password').value='';document.getElementById('pickup').value='';document.getElementById('drop').value='';ride='mc';pay='card';chooseRide('mc');choosePay('card');go('welcome');}
+go('welcome');
+</script></body></html>
